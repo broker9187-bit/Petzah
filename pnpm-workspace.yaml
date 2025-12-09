@@ -1,5 +1,8 @@
 onlyBuiltDependencies:
-  - '@mercuryworkshop/scramjet'
+  - argon2
+  - bcrypt
+  - better-sqlite3
   - bufferutil
-  - node
+  - canvas
+  - sharp
   - utf-8-validate

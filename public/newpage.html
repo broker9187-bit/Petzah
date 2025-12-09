@@ -1,169 +1,299 @@
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pete Proxy</title>
-    <script type='text/javascript' src='//pl27983175.effectivegatecpm.com/c1/07/27/c10727dadb32856a5f427df5cc7f44ab.js'></script>
-    <link
-      rel="icon"
-      type="icon/x-icon"
-      href="storage/images/logo-png-removebg-preview.png"
-    />
+    <link rel="icon" type="icon/x-icon" href="storage/images/logo-png-removebg-preview.png" />
     <link rel="stylesheet" type="text/css" href="/storage/css/themes2.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
-    />
-    <link
-      href="https://fonts.googleapis.com/icon?family=Material+Icons"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script
+      src="https://pl27983175.effectivegatecpm.com/c1/07/27/c10727dadb32856a5f427df5cc7f44ab.js"
+      integrity="sha384-sR9IG6oROSRkwlR7bngUe5gQZUVaOoVebzaoqT1sOwBkwDuK+cRd/EYMgMo4xp9k"
+      crossorigin="anonymous"
+    ></script>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100..900&family=Outfit:wght@100..900&display=swap");
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
       body {
-        color: #fff;
+        align-items: center;
         background-color: #0a1d37;
-        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
-          sans-serif;
+        color: #fff;
         display: flex;
         flex-direction: column;
-        justify-content: flex-start;
-        align-items: center;
+        font-family: Inter, sans-serif;
         height: 100vh;
+        justify-content: center;
         margin: 0;
         overflow: hidden;
       }
+
       .god-rays {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 550px;
         --stripes: repeating-linear-gradient(
           100deg,
-          rgba(20, 40, 60, 0.8) 0%,
-          rgba(20, 40, 60, 0.8) 7%,
+          rgb(20 40 60 / 80%) 0%,
+          rgb(20 40 60 / 80%) 7%,
           transparent 10%,
           transparent 12%,
-          rgba(20, 40, 60, 0.8) 16%
+          rgb(20 40 60 / 80%) 16%
         );
         --rays: repeating-linear-gradient(
           100deg,
-          rgba(30, 50, 90, 0.9) 10%,
-          rgba(20, 40, 80, 0.9) 15%,
-          rgba(30, 50, 90, 0.9) 20%,
-          rgba(20, 40, 80, 0.9) 25%,
-          rgba(30, 50, 90, 0.9) 30%
+          rgb(30 50 90 / 90%) 10%,
+          rgb(20 40 80 / 90%) 15%,
+          rgb(30 50 90 / 90%) 20%,
+          rgb(20 40 80 / 90%) 25%,
+          rgb(30 50 90 / 90%) 30%
         );
-        background-image: var(--stripes), var(--rays);
-        background-size: 300%, 200%;
-        background-position: 50% 50%, 50% 50%;
+
         animation: fadeIn 2s ease;
-        mask-image: radial-gradient(
-          ellipse at 100% 0%,
-          rgba(255, 255, 255, 0) 40%,
-          transparent 70%
-        );
-        -webkit-mask-image: radial-gradient(
-          ellipse at 100% 0%,
-          white 40%,
-          transparent 70%
-        );
+        background-image: var(--stripes), var(--rays);
+        background-position:
+          50% 50%,
+          50% 50%;
+        background-size: 300%, 200%;
+        height: 550px;
+        left: 0;
+        mask-image: radial-gradient(ellipse at 100% 0%, white 40%, transparent 70%);
+        mask-image: radial-gradient(ellipse at 100% 0%, rgb(255 255 255 / 0%) 40%, transparent 70%);
         pointer-events: none;
+        position: fixed;
+        top: 0;
+        width: 100%;
         z-index: -1;
       }
+
       .god-rays::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background-image: var(--stripes), var(--rays);
-        background-size: 200%, 100%;
         animation: god-rays 40s linear infinite;
         background-attachment: fixed;
+        background-image: var(--stripes), var(--rays);
+        background-size: 200%, 100%;
+        content: '';
+        inset: 0;
         mix-blend-mode: difference;
+        position: absolute;
       }
+
       h1 {
+        color: #fff;
         font-size: 3rem;
-        color: #ffffff;
         font-weight: 900;
-        text-transform: none;
         letter-spacing: 2px;
         margin-bottom: 20px;
         margin-top: 5px;
-        text-shadow: 0 0 15px rgba(255, 255, 255, 0.3),
-          0 0 20px rgba(255, 255, 255, 0.3);
+        text-shadow:
+          0 0 15px rgb(255 255 255 / 30%),
+          0 0 20px rgb(255 255 255 / 30%);
+        text-transform: none;
         transition: transform 0.3s ease-in-out;
       }
-      h1:hover {
-        transform: scale(1.05);
+
+      .container {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 900px;
+        padding: 0 30px;
+        width: 100%;
       }
+
+      .header-card {
+        align-items: center;
+        backdrop-filter: blur(10px);
+        background: rgb(20 35 65 / 35%);
+        border: 1px solid rgb(78 124 196 / 20%);
+        border-radius: 16px;
+        box-shadow: 0 3px 12px rgb(0 0 0 / 14%);
+        display: flex;
+        gap: 11px;
+        padding: 11px 18px;
+        text-shadow: 0 0 14px rgb(78 124 196 / 55%);
+        width: fit-content;
+      }
+
+      .header-card img {
+        border-radius: 6px;
+        filter: drop-shadow(0 0 5px rgb(255 255 255 / 12%));
+        height: 28px;
+        width: 28px;
+      }
+
+      .header-card h1 {
+        color: #e8f0ff;
+        font-size: 1.38rem;
+        font-weight: 500;
+        letter-spacing: 0.35px;
+        margin: 0;
+        text-shadow: 0 0 12px rgb(78 124 196 / 50%);
+      }
+
       #dynamicParagraph {
-        color: #ffffff;
+        color: #fff;
         font-size: 1.25rem;
-        margin-top: 5px;
         font-weight: 300;
-        text-shadow: 0 0 15px rgba(255, 255, 255, 0.2),
-          0 0 10px rgba(255, 255, 255, 0.1);
+        margin-top: 5px;
+        text-shadow:
+          0 0 15px rgb(255 255 255 / 20%),
+          0 0 10px rgb(255 255 255 / 10%);
         transition: color 0.3s ease-in-out;
       }
+
       #dynamicParagraph:hover {
         color: #a0a0a0;
       }
+
       #search-container {
-        margin-top: 20px;
-        text-align: center;
+        max-width: 700px;
+        position: relative;
+        width: 100%;
       }
+
       .search-bar-home {
-        padding: 12px 18px;
-        width: 350px;
-        border: 2px solid #1e2a47;
+        backdrop-filter: blur(12px);
         background-color: #141414;
+        border: 2px solid #1e2a47;
         border-radius: 30px;
-        font-family: "Outfit", sans-serif;
-        outline: none;
-        margin: 0;
+        box-shadow:
+          0 4px 16px rgb(0 0 0 / 18%),
+          0 0 6px rgb(78 124 196 / 15%);
         color: #fff;
-        font-size: 16px;
-        text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
-        transition: all 0.3s ease-in-out;
+        font-family: Outfit, sans-serif;
+        font-size: 1.02rem;
+        outline: none;
+        padding: 12px 18px;
+        transition: all 0.3s ease;
+        width: 350px;
       }
+
       .search-bar-home::placeholder {
-        color: #bbb;
-        opacity: 0.8;
-        font-size: 14px;
+        color: #8a9bc0;
+        font-size: 0.95rem;
+        font-weight: 400;
       }
+
       .search-bar-home:focus {
-        border-color: #64a6e0;
-        background-color: #1d2537;
+        background-color: rgb(25 40 75 / 65%);
+        border-color: rgb(78 124 196 / 60%);
+        box-shadow:
+          0 0 0 4px rgb(78 124 196 / 14%),
+          0 0 8px rgb(78 124 196 / 18%);
       }
-      .search-button {
-        padding: 10px 20px;
-        background-color: #1e2a47;
-        color: white;
-        font-size: 16px;
-        border: none;
-        border-radius: 30px;
-        margin-top: 10px;
+
+      .suggestion-dropdown {
+        backdrop-filter: blur(8px);
+        background: rgb(255 255 255 / 95%);
+        border: 1px solid rgb(0 0 0 / 10%);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+        display: none;
+        left: 0;
+        margin: 0 auto;
+        margin-top: 8px;
+        max-height: 190px;
+        max-width: 700px;
+        overflow-y: auto;
+        position: absolute;
+        right: 0;
+        top: 100%;
+        width: 100%;
+        z-index: 1000;
+      }
+
+      .suggestion-section {
+        padding: 8px 0;
+      }
+
+      .suggestion-section-title {
+        color: #555;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        padding: 6px 16px;
+        text-transform: uppercase;
+      }
+
+      .suggestion-item {
+        align-items: center;
+        color: #222;
         cursor: pointer;
-        text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
-        transition: all 0.3s ease-in-out;
+        display: flex;
+        font-size: 0.95rem;
+        gap: 10px;
+        padding: 10px 16px;
+        transition: background 0.2s ease;
       }
-      .search-button:hover {
-        background-color: #64a6e0;
+
+      .suggestion-item:hover,
+      .suggestion-item.selected {
+        background: rgb(78 124 196 / 15%);
+      }
+
+      .suggestion-item i {
+        color: #666;
+        font-size: 0.9rem;
+      }
+
+      .icon-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 34px;
+        justify-content: center;
+        margin-top: 14px;
+      }
+
+      .icon-item {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
+        transition: transform 0.22s ease;
+      }
+
+      .icon-item:hover {
         transform: translateY(-2px);
       }
-      .search-button i {
-        margin-left: 8px;
+
+      .icon-btn {
+        align-items: center;
+        backdrop-filter: blur(6px);
+        background: rgb(35 50 90 / 45%);
+        border: 1px solid rgb(78 124 196 / 18%);
+        border-radius: 16px;
+        box-shadow: 0 3px 10px rgb(0 0 0 / 12%);
+        display: flex;
+        height: 64px;
+        justify-content: center;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        width: 64px;
       }
+
+      .icon-btn img {
+        border-radius: 6px;
+        height: 36px;
+        object-fit: contain;
+        width: 36px;
+      }
+
+      .icon-item:hover .icon-btn {
+        background: rgb(45 65 115 / 70%);
+        border-color: rgb(78 124 196 / 40%);
+        box-shadow: 0 6px 16px rgb(78 124 196 / 16%);
+      }
+
+      .icon-label {
+        color: #b8c8e8;
+        font-size: 0.76rem;
+        font-weight: 500;
+        letter-spacing: 0.25px;
+        margin-top: 7px;
+        text-align: center;
+      }
+
       #time {
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        font-size: 18px;
-        color: white;
-        font-family: "Outfit", sans-serif;
-        background-color: rgba(0, 0, 0, 0.5);
-        padding: 5px 10px;
+        background-color: rgb(0 0 0 / 50%);
         border-radius: 10px;
       }
       #vpn-selector {
@@ -181,7 +311,7 @@
         border: 1px solid rgba(100, 166, 224, 0.15);
         border-radius: 8px;
         color: white;
-        font-family: "Outfit", sans-serif;
+        font-family: 'Outfit', sans-serif;
         font-size: 12px;
         font-weight: 500;
         cursor: pointer;
@@ -336,123 +466,160 @@
       .popup {
         display: none;
         position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background: #0a1d37;
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        padding: 35px;
-        border-radius: 20px;
-        z-index: 1000;
-        color: #fff;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4),
-          inset 0 0 10px rgba(255, 255, 255, 0.05);
-        animation: popupFadeIn 0.3s ease-out;
-        min-width: 400px;
-        max-width: 450px;
-        backdrop-filter: blur(8px);
+        right: 12px;
+        top: 12px;
       }
+
+      .popup {
+        animation: popupFadeIn 0.3s ease-out;
+        backdrop-filter: blur(8px);
+        background: #0a1d37;
+        border: 1px solid rgb(255 255 255 / 30%);
+        border-radius: 20px;
+        box-shadow:
+          0 10px 40px rgb(0 0 0 / 40%),
+          inset 0 0 10px rgb(255 255 255 / 5%);
+        color: #fff;
+        display: none;
+        left: 50%;
+        max-width: 450px;
+        min-width: 400px;
+        padding: 35px;
+        position: fixed;
+        text-align: center;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1000;
+      }
+
       @keyframes popupFadeIn {
         from {
           opacity: 0;
           transform: translate(-50%, -40%);
         }
+
         to {
           opacity: 1;
           transform: translate(-50%, -50%);
         }
       }
+
       .popup h3 {
-        margin: 0 0 20px;
+        color: #fff;
+        font-family: Outfit, sans-serif;
         font-weight: 600;
-        color: #fff;
         letter-spacing: 0.5px;
+        margin: 0 0 20px;
+        text-shadow: 0 0 6px rgb(78 124 196 / 25%);
       }
-      .popup input[type="text"] {
-        margin: 10px 0;
-        width: 100%;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        color: #fff;
-        padding: 12px 15px;
+
+      .popup input[type='url'],
+      .popup input[type='text'] {
+        background: rgb(255 255 255 / 5%);
+        border: 1px solid rgb(255 255 255 / 20%);
         border-radius: 10px;
+        box-sizing: border-box;
+        color: #fff;
+        font-family: Outfit, sans-serif;
+        font-size: 0.95rem;
+        margin: 10px 0;
+        padding: 12px 15px;
         transition: all 0.3s ease;
-        font-family: "Outfit", sans-serif;
+        width: 100%;
       }
-      .popup input[type="text"]:focus {
-        border-color: rgba(255, 255, 255, 0.5);
-        background: rgba(255, 255, 255, 0.1);
-        box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+
+      .popup input[type='url']:focus,
+      .popup input[type='text']:focus {
+        background: rgb(255 255 255 / 10%);
+        border-color: rgb(255 255 255 / 50%);
+        box-shadow: 0 0 10px rgb(255 255 255 / 10%);
         outline: none;
       }
-      .popup input[type="file"] {
-        margin: 15px 0;
+
+      .popup input[type='file'] {
         color: #fff;
+        font-family: Outfit, sans-serif;
+        font-size: 0.9rem;
+        margin: 15px 0;
         width: 100%;
-        font-family: "Outfit", sans-serif;
       }
-      .popup input[type="file"]::-webkit-file-upload-button {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        padding: 8px 15px;
+
+      .popup input[type='file']::-webkit-file-upload-button {
+        background: rgb(255 255 255 / 10%);
+        border: 1px solid rgb(255 255 255 / 20%);
         border-radius: 10px;
         color: #fff;
         cursor: pointer;
+        font-family: Outfit, sans-serif;
+        font-weight: 500;
+        padding: 8px 15px;
         transition: all 0.3s ease;
       }
-      .popup input[type="file"]::-webkit-file-upload-button:hover {
+      .popup input[type='file']::-webkit-file-upload-button:hover {
         background: rgba(255, 255, 255, 0.2);
         border-color: rgba(255, 255, 255, 0.4);
       }
+
       .popup-buttons {
         display: flex;
         gap: 10px;
         justify-content: flex-end;
         margin-top: 20px;
       }
+
       .popup button {
-        padding: 10px 20px;
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgb(255 255 255 / 10%);
+        border: 1px solid rgb(255 255 255 / 30%);
         border-radius: 10px;
-        color: #fff;
+        color: white;
         cursor: pointer;
-        transition: all 0.3s ease;
-        font-family: "Outfit", sans-serif;
+        font-family: Outfit, sans-serif;
+        font-size: 0.9rem;
         font-weight: 500;
-      }
-      .popup button:hover {
-        background: rgba(255, 255, 255, 0.2);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-      }
-      .popup button#add-btn {
-        background: linear-gradient(135deg, #ffffff, #e0e0e0);
-        color: #0a1d37;
-        border: none;
-      }
-      .popup button#add-btn:hover {
-        background: linear-gradient(135deg, #e0e0e0, #ffffff);
-      }
-      .add-pin-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 35px;
-        height: 35px;
-        background: #ffffff;
-        border: 2px solid Franklin;
-        border-radius: 50%;
-        color: #0a1d37;
-        text-decoration: none;
+        padding: 10px 20px;
         transition: all 0.3s ease;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
       }
-      .add-pin-btn:hover {
-        transform: scale(1.2);
-        background: #e0e0e0;
+
+      .popup button:hover {
+        background: rgb(255 255 255 / 20%);
+        box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+        transform: translateY(-2px);
+      }
+
+      .popup button#add-btn {
+        background: linear-gradient(135deg, #fff, #e0e0e0);
+        border: none;
         color: #0a1d37;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .popup button#add-btn:hover {
+        background: linear-gradient(135deg, #e0e0e0, #fff);
+      }
+
+      .add-pin-btn {
+        align-items: center;
+        backdrop-filter: blur(6px);
+        background: rgb(35 50 90 / 45%);
+        border: 1px solid rgb(78 124 196 / 18%);
+        border-radius: 16px;
+        box-shadow: 0 3px 10px rgb(0 0 0 / 12%);
+        color: #fff;
+        display: flex;
+        height: 64px;
+        justify-content: center;
+        transition: all 0.3s ease;
+        width: 64px;
+      }
+
+      .add-pin-btn:hover {
+        background: rgb(45 65 115 / 70%);
+        border-color: rgb(78 124 196 / 40%);
+        box-shadow: 0 6px 16px rgb(78 124 196 / 16%);
+        transform: translateY(-2px);
+      }
+
+      .add-pin-btn .material-icons {
+        font-size: 26px;
       }
     </style>
   </head>
@@ -460,52 +627,83 @@
     <div class="god-rays"></div>
     <div id="vpn-selector">
       <button class="vpn-button" id="vpn-toggle">
-        <div class="flag-icon" id="current-flag" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2IDMiPjxyZWN0IHdpZHRoPSI2IiBoZWlnaHQ9IjMiIGZpbGw9IiNkNTIwMWYiLz48cmVjdCB3aWR0aD0iNiIgaGVpZ2h0PSIxLjUiIGZpbGw9IiNmZmYiLz48L3N2Zz4=')"></div>
+        <div
+          class="flag-icon"
+          id="current-flag"
+          style="
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2IDMiPjxyZWN0IHdpZHRoPSI2IiBoZWlnaHQ9IjMiIGZpbGw9IiNkNTIwMWYiLz48cmVjdCB3aWR0aD0iNiIgaGVpZ2h0PSIxLjUiIGZpbGw9IiNmZmYiLz48L3N2Zz4=');
+          "
+        ></div>
         <span id="current-region">Canada</span>
         <i class="fas fa-chevron-down chevron"></i>
       </button>
-      
+
       <div class="vpn-dropdown-panel" id="vpn-panel">
         <div class="vpn-panel-header">
           <i class="fas fa-shield-halved"></i>
           <h3>VPN Region</h3>
         </div>
-        
+
         <div class="vpn-regions-grid">
           <div class="vpn-region-card selected" data-region="default">
-            <div class="flag-icon" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2IDMiPjxyZWN0IHdpZHRoPSI2IiBoZWlnaHQ9IjMiIGZpbGw9IiNkNTIwMWYiLz48cmVjdCB3aWR0aD0iNiIgaGVpZ2h0PSIxLjUiIGZpbGw9IiNmZmYiLz48L3N2Zz4=')"></div>
+            <div
+              class="flag-icon"
+              style="
+                background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2IDMiPjxyZWN0IHdpZHRoPSI2IiBoZWlnaHQ9IjMiIGZpbGw9IiNkNTIwMWYiLz48cmVjdCB3aWR0aD0iNiIgaGVpZ2h0PSIxLjUiIGZpbGw9IiNmZmYiLz48L3N2Zz4=');
+              "
+            ></div>
             <div class="vpn-region-info">
               <div class="vpn-location">Quebec</div>
               <div class="vpn-country">Canada</div>
             </div>
           </div>
-          
+
           <div class="vpn-region-card" data-region="1">
-            <div class="flag-icon" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NDEwIDM5MDAiPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjM5MDAiIGZpbGw9IiNiMjIyMzQiLz48cGF0aCBkPSJNMCwwaDc0MTB2MzAwSDBaTTAsNjAwaDE3NDEwdjMwMEgwWk0wLDEyMDBoNzQxMHYzMDBIMFpNMCwxODAwaDc0MTB2MzAwSDBaTTAsMjQwMGg3NDEwdjMwMEgwWk0wLDMwMDBoNzQxMHYzMDBIMFpNMCwzNjAwaDE3NDEwdjMwMEgweiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSIyOTY0IiBoZWlnaHQ9IjIxMDAiIGZpbGw9IiMzYzNiNmUiLz48L3N2Zz4=')"></div>
+            <div
+              class="flag-icon"
+              style="
+                background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NDEwIDM5MDAiPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjM5MDAiIGZpbGw9IiNiMjIyMzQiLz48cGF0aCBkPSJNMCwwaDc0MTB2MzAwSDBaTTAsNjAwaDE3NDEwdjMwMEgwWk0wLDEyMDBoNzQxMHYzMDBIMFpNMCwxODAwaDc0MTB2MzAwSDBaTTAsMjQwMGg3NDEwdjMwMEgwWk0wLDMwMDBoNzQxMHYzMDBIMFpNMCwzNjAwaDE3NDEwdjMwMEgweiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSIyOTY0IiBoZWlnaHQ9IjIxMDAiIGZpbGw9IiMzYzNiNmUiLz48L3N2Zz4=');
+              "
+            ></div>
             <div class="vpn-region-info">
-              <div class="vpn-location">Massachusets</div>
+              <div class="vpn-location">Texas</div>
               <div class="vpn-country">America</div>
             </div>
           </div>
-          
+
           <div class="vpn-region-card" data-region="2">
-            <div class="flag-icon" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NDEwIDM5MDAiPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjM5MDAiIGZpbGw9IiNiMjIyMzQiLz48cGF0aCBkPSJNMCwwaDc0MTB2MzAwSDBaTTAsNjAwaDE3NDEwdjMwMEgwWk0wLDEyMDBoNzQxMHYzMDBIMFpNMCwxODAwaDc0MTB2MzAwSDBaTTAsMjQwMGg3NDEwdjMwMEgwWk0wLDMwMDBoNzQxMHYzMDBIMFpNMCwzNjAwaDE3NDEwdjMwMEgweiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSIyOTY0IiBoZWlnaHQ9IjIxMDAiIGZpbGw9IiMzYzNiNmUiLz48L3N2Zz4=')"></div>
+            <div
+              class="flag-icon"
+              style="
+                background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NDEwIDM5MDAiPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjM5MDAiIGZpbGw9IiNiMjIyMzQiLz48cGF0aCBkPSJNMCwwaDc0MTB2MzAwSDBaTTAsNjAwaDE3NDEwdjMwMEgwWk0wLDEyMDBoNzQxMHYzMDBIMFpNMCwxODAwaDc0MTB2MzAwSDBaTTAsMjQwMGg3NDEwdjMwMEgwWk0wLDMwMDBoNzQxMHYzMDBIMFpNMCwzNjAwaDE3NDEwdjMwMEgweiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSIyOTY0IiBoZWlnaHQ9IjIxMDAiIGZpbGw9IiMzYzNiNmUiLz48L3N2Zz4=');
+              "
+            ></div>
             <div class="vpn-region-info">
               <div class="vpn-location">Phoenix</div>
               <div class="vpn-country">America</div>
             </div>
           </div>
-          
+
           <div class="vpn-region-card" data-region="3">
-            <div class="flag-icon" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NDEwIDM5MDAiPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjM5MDAiIGZpbGw9IiNiMjIyMzQiLz48cGF0aCBkPSJNMCwwaDc0MTB2MzAwSDBaTTAsNjAwaDE3NDEwdjMwMEgwWk0wLDEyMDBoNzQxMHYzMDBIMFpNMCwxODAwaDc0MTB2MzAwSDBaTTAsMjQwMGg3NDEwdjMwMEgwWk0wLDMwMDBoNzQxMHYzMDBIMFpNMCwzNjAwaDE3NDEwdjMwMEgweiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSIyOTY0IiBoZWlnaHQ9IjIxMDAiIGZpbGw9IiMzYzNiNmUiLz48L3N2Zz4=')"></div>
+            <div
+              class="flag-icon"
+              style="
+                background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NDEwIDM5MDAiPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjM5MDAiIGZpbGw9IiNiMjIyMzQiLz48cGF0aCBkPSJNMCwwaDc0MTB2MzAwSDBaTTAsNjAwaDE3NDEwdjMwMEgwWk0wLDEyMDBoNzQxMHYzMDBIMFpNMCwxODAwaDc0MTB2MzAwSDBaTTAsMjQwMGg3NDEwdjMwMEgwWk0wLDMwMDBoNzQxMHYzMDBIMFpNMCwzNjAwaDE3NDEwdjMwMEgweiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSIyOTY0IiBoZWlnaHQ9IjIxMDAiIGZpbGw9IiMzYzNiNmUiLz48L3N2Zz4=');
+              "
+            ></div>
             <div class="vpn-region-info">
-              <div class="vpn-location">Virginia</div>
+              <div class="vpn-location">Mclean</div>
               <div class="vpn-country">America</div>
             </div>
           </div>
 
           <div class="vpn-region-card" data-region="4">
-            <div class="flag-icon" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzQxMCIgaGVpZ2h0PSIzOTAwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjEzMDAiIGZpbGw9IiNmZjAwMDAiLz48cmVjdCB3aWR0aD0iNzQxMCIgaGVpZ2h0PSIzMDAiIHk9IjEzMDAiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB3aWR0aD0iNzQxMCIgaGVpZ2h0PSIxMzAwIiB5PSIyNjAwIiBmaWxsPSIjZmYwMDAwIi8+PC9zdmc+')"></div>
+            <div
+              class="flag-icon"
+              style="
+                background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzQxMCIgaGVpZ2h0PSIzOTAwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjEzMDAiIGZpbGw9IiNmZjAwMDAiLz48cmVjdCB3aWR0aD0iNzQxMCIgaGVpZ2h0PSIzMDAiIHk9IjEzMDAiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB3aWR0aD0iNzQxMCIgaGVpZ2h0PSIxMzAwIiB5PSIyNjAwIiBmaWxsPSIjZmYwMDAwIi8+PC9zdmc+');
+              "
+            ></div>
             <div class="vpn-region-info">
               <div class="vpn-location">Austria</div>
               <div class="vpn-country">Vienna</div>
@@ -519,133 +717,49 @@
     <p id="dynamicParagraph">(TEXT)</p>
     <div id="search-container">
       <form id="uv-form">
-        <input
-          id="scram-search-engine"
-          value="https://duckduckgo.com/?q=%s"
-          type="hidden"
-        />
-        <input
-          id="uv-address"
-          type="text"
-          class="search-bar-home url-input"
-          placeholder="Search or enter a URL"
-        />
-        <button type="submit" class="search-button">
-          SEARCH <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
+        <input id="scram-search-engine" value="https://duckduckgo.com/?q=%s" type="hidden" />
+        <input id="uv-address" type="text" class="search-bar-home url-input" placeholder="Search or enter a URL" />
+        <button type="submit" class="search-button">SEARCH <i class="fa-solid fa-magnifying-glass"></i></button>
       </form>
       <div class="desc left-margin">
         <p id="uv-error"></p>
         <pre id="uv-error-code"></pre>
       </div>
     </div>
-    <div
-      class="pinned-icons"
-      style="
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 15px;
-      "
-    >
-      <a
-        href="/scramjet/https%3A%2F%2Ftiktok.com"
-        style="display: inline-block"
-      >
-        <img
-          src="/storage/ag/a/tiktok/IMG_5335.png"
-          style="
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            transition: transform 0.3s;
-          "
-          onmouseover="this.style.transform='scale(1.2)'"
-          onmouseout="this.style.transform='scale(1)'"
-        />
-      </a>
-      <a href="/scramjet/https%3A%2F%2Ftwitch.tv" style="display: inline-block">
-        <img
-          src="/storage/ag/a/twitch/IMG_5336.png"
-          style="
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            transition: transform 0.3s;
-          "
-          onmouseover="this.style.transform='scale(1.2)'"
-          onmouseout="this.style.transform='scale(1)'"
-        />
-      </a>
-      <a
-        href="/scramjet/https%3A%2F%2Fgoogle.com"
-        style="display: inline-block"
-      >
-        <img
-          src="/storage/ag/a/google/IMG_5324.webp"
-          style="
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            transition: transform 0.3s;
-          "
-          onmouseover="this.style.transform='scale(1.2)'"
-          onmouseout="this.style.transform='scale(1)'"
-        />
-      </a>
-      <a href="/scramjet/https%3A%2F%2Fnow.gg" style="display: inline-block">
-        <img
-          src="/storage/ag/a/nowgg/IMG_5325.png"
-          style="
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            transition: transform 0.3s;
-          "
-          onmouseover="this.style.transform='scale(1.2)'"
-          onmouseout="this.style.transform='scale(1)'"
-        />
-      </a>
-      <a href="#" id="add-pin-btn" class="add-pin-btn">
-        <span class="material-icons" style="font-size: 20px">add</span>
-      </a>
-    </div>
+
     <div id="add-pin-popup" class="popup">
       <h3>Add New Pin</h3>
-      <input
-        type="text"
-        id="pin-url"
-        placeholder="Enter URL (https:// required)"
-      />
+      <input type="url" id="pin-url" placeholder="Enter URL (https:// required)" />
+      <input type="text" id="pin-name" placeholder="Enter name (e.g. YouTube)" />
       <input type="file" id="pin-image" accept="image/*" />
       <div class="popup-buttons">
         <button id="cancel-btn">Cancel</button>
         <button id="add-btn">Add</button>
       </div>
     </div>
+
     <div id="time"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/dreamland"></script>
     <script src="/baremux/index.js"></script>
     <script>
       (function () {
         const rewrite = (url) => {
           try {
-            if (typeof url === "string") {
+            if (typeof url === 'string') {
               const u = new URL(url, location.origin);
-              if (u.pathname === "/scramjet.all.js")
-                return "/scram/scramjet.all.js";
+              if (u.pathname === '/scramjet.all.js') return '/scram/scramjet.all.js';
             }
           } catch (e) {}
-          if (url === "/scramjet.all.js") return "/scram/scramjet.all.js";
+          if (url === '/scramjet.all.js') return '/scram/scramjet.all.js';
           return url;
         };
 
         const _fetch = window.fetch;
         window.fetch = function (input, init) {
           try {
-            if (typeof input === "string") input = rewrite(input);
-            else if (input && input.url)
-              input = new Request(rewrite(input.url), input);
+            if (typeof input === 'string') input = rewrite(input);
+            else if (input && input.url) input = new Request(rewrite(input.url), input);
           } catch (e) {}
           return _fetch.call(this, input, init);
         };
@@ -653,8 +767,7 @@
         const _append = Element.prototype.appendChild;
         Element.prototype.appendChild = function (node) {
           try {
-            if (node && node.tagName === "SCRIPT" && node.src)
-              node.src = rewrite(node.src);
+            if (node && node.tagName === 'SCRIPT' && node.src) node.src = rewrite(node.src);
           } catch (e) {}
           return _append.call(this, node);
         };
@@ -662,196 +775,289 @@
     </script>
     <script src="/scram/scramjet.all.js"></script>
     <script id="config-script" src="config.js"></script>
-    <script>
+    <script type="module">
+      import vpn from '/storage/js/vpn.js';
+      class SearchSuggestions {
+        constructor() {
+          this.maxResults = 6;
+          this.selectedSuggestionIndex = -1;
+          this.currentSectionIndex = 0;
+          this.store = {
+            history: JSON.parse(localStorage.getItem('searchHistory') || '[]')
+          };
+          this.sections = {
+            searchResults: {
+              section: document.getElementById('search-results-section'),
+              searchResults: document.getElementById('search-results-list')
+            },
+            history: {
+              section: document.getElementById('history-section'),
+              searchResults: document.getElementById('history-list')
+            }
+          };
+          this.dropdown = document.getElementById('suggestion-dropdown');
+          this.input = document.getElementById('uv-address');
+          this.setupEventListeners();
+        }
+
+        async generateSuggestions(query) {
+          if (!query.trim()) return [];
+          try {
+            const response = await fetch(`/results/${encodeURIComponent(query)}`);
+            if (!response.ok) return [];
+            const data = await response.json();
+            return data.map((item) => item.phrase);
+          } catch (error) {
+            console.error('Error fetching suggestions:', error);
+            return [];
+          }
+        }
+
+        populateSections(suggestions, query) {
+          this.populateSearchResults(suggestions);
+          this.populateHistory(query);
+          this.dropdown.style.display = suggestions.length > 0 || this.store.history.length > 0 ? 'block' : 'none';
+        }
+
+        populateSearchResults(suggestions) {
+          const { searchResults, section } = this.sections.searchResults;
+          searchResults.innerHTML = '';
+          if (suggestions.length > 0) {
+            section.style.display = 'block';
+            suggestions.slice(0, this.maxResults).forEach((suggestion) => {
+              const listItem = this.createSuggestionItem(suggestion);
+              searchResults.appendChild(listItem);
+            });
+          } else {
+            section.style.display = 'none';
+          }
+        }
+
+        populateHistory(query) {
+          const { searchResults, section } = this.sections.history;
+          searchResults.innerHTML = '';
+          const lowerQuery = query.toLowerCase();
+          const filteredHistory = this.store.history
+            .filter((item) => item.url.toLowerCase().includes(lowerQuery) || (item.title && item.title.toLowerCase().includes(lowerQuery)))
+            .slice(0, this.maxResults);
+
+          if (filteredHistory.length > 0) {
+            section.style.display = 'block';
+            filteredHistory.forEach((item) => {
+              const listItem = this.createSuggestionItem(item.url, item.title || item.url);
+              searchResults.appendChild(listItem);
+            });
+          } else {
+            section.style.display = 'none';
+          }
+        }
+
+        createSuggestionItem(url, title = url) {
+          const listItem = document.createElement('div');
+          listItem.className = 'suggestion-item';
+          const listIcon = document.createElement('i');
+          listIcon.className = 'fas fa-search';
+          const listSuggestion = document.createElement('span');
+          listSuggestion.className = 'suggestion-text';
+          listSuggestion.textContent = title;
+          listItem.appendChild(listIcon);
+          listItem.appendChild(listSuggestion);
+          listItem.addEventListener('click', () => {
+            this.input.value = url;
+            this.clearSuggestions();
+            this.dropdown.style.display = 'none';
+            handleSubmit();
+          });
+          return listItem;
+        }
+
+        clearSuggestions() {
+          Object.values(this.sections).forEach(({ searchResults, section }) => {
+            searchResults.innerHTML = '';
+            section.style.display = 'none';
+          });
+          this.selectedSuggestionIndex = -1;
+          this.currentSectionIndex = 0;
+        }
+
+        getCurrentSuggestionItems() {
+          return Object.values(this.sections)[this.currentSectionIndex].searchResults.querySelectorAll('.suggestion-item');
+        }
+
+        moveToNextSection() {
+          const sectionsArray = Object.values(this.sections);
+          this.currentSectionIndex = (this.currentSectionIndex + 1) % sectionsArray.length;
+          while (sectionsArray[this.currentSectionIndex].searchResults.children.length === 0) {
+            this.currentSectionIndex = (this.currentSectionIndex + 1) % sectionsArray.length;
+          }
+          this.selectedSuggestionIndex = -1;
+          this.updateSelectedSuggestion();
+        }
+
+        moveToPreviousSection() {
+          const sectionsArray = Object.values(this.sections);
+          this.currentSectionIndex = (this.currentSectionIndex - 1 + sectionsArray.length) % sectionsArray.length;
+          while (sectionsArray[this.currentSectionIndex].searchResults.children.length === 0) {
+            this.currentSectionIndex = (this.currentSectionIndex - 1 + sectionsArray.length) % sectionsArray.length;
+          }
+          const previousSectionItems = this.getCurrentSuggestionItems();
+          this.selectedSuggestionIndex = previousSectionItems.length - 1;
+          this.updateSelectedSuggestion();
+        }
+
+        updateSelectedSuggestion() {
+          const suggestionItems = this.getCurrentSuggestionItems();
+          document.querySelectorAll('.suggestion-item.selected').forEach((item) => {
+            item.classList.remove('selected');
+          });
+          suggestionItems.forEach((item, index) => {
+            item.classList.toggle('selected', index === this.selectedSuggestionIndex);
+          });
+        }
+
+        setupEventListeners() {
+          let debounceTimer;
+          this.input.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            const query = this.input.value.trim();
+            debounceTimer = setTimeout(async () => {
+              this.clearSuggestions();
+              if (query) {
+                const suggestions = await this.generateSuggestions(query);
+                this.populateSections(suggestions, query);
+                this.selectedSuggestionIndex = -1;
+                this.currentSectionIndex = 0;
+              } else {
+                this.dropdown.style.display = 'none';
+              }
+            }, 150);
+          });
+
+          this.input.addEventListener('keydown', (e) => {
+            const items = this.getCurrentSuggestionItems();
+            if (!items.length) return;
+
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              if (this.selectedSuggestionIndex < items.length - 1 && this.selectedSuggestionIndex < this.maxResults - 1) {
+                this.selectedSuggestionIndex++;
+              } else {
+                this.moveToNextSection();
+              }
+              this.updateSelectedSuggestion();
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              if (this.selectedSuggestionIndex > 0) {
+                this.selectedSuggestionIndex--;
+              } else if (this.selectedSuggestionIndex === 0) {
+                this.moveToPreviousSection();
+              }
+              this.updateSelectedSuggestion();
+            } else if (e.key === 'Enter' && this.selectedSuggestionIndex >= 0) {
+              e.preventDefault();
+              items[this.selectedSuggestionIndex].click();
+            }
+          });
+
+          document.addEventListener('click', (e) => {
+            if (!this.input.contains(e.target) && !this.dropdown.contains(e.target)) {
+              this.dropdown.style.display = 'none';
+            }
+          });
+        }
+      }
+
       const phrases = [
-        "If the Proxy doesnt work go the top left, settings, then tap the `fix proxy` button",
-        "PeteZah sticky message #231",
-        "https://petezahgames.com",
-        "https://discord.petezahgames.com",
-        "Credits to Brunys and Voucan for proxy help",
-        "Art by @the2amgamer_24132 on Discord",
-        "Credits to Gn-Math and Truffled for the games ❤️‍🩹",
+        'If the Proxy doesnt work go the top left, settings, then tap the `fix proxy` button',
+        'PeteZah sticky message #231',
+        'https://petezahgames.com',
+        'https://discord.petezahgames.com',
+        'Credits to Brunys and Voucan for proxy help',
+        'Art by @the2amgamer_24132 on Discord',
+        'Credits to Gn-Math and Truffled for the games ❤️‍🩹'
       ];
-      const paragraph = document.getElementById("dynamicParagraph");
+      const paragraph = document.getElementById('dynamicParagraph');
       function changeText() {
-        const randomPhrase =
-          phrases[Math.floor(Math.random() * phrases.length)];
+        const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
         paragraph.textContent = randomPhrase;
       }
-      paragraph.addEventListener("click", changeText);
+      paragraph.addEventListener('click', changeText);
       window.onload = changeText;
       function updateTime() {
-        const timeElement = document.getElementById("time");
+        const timeElement = document.getElementById('time');
         const now = new Date();
-        const hours = now.getHours().toString().padStart(2, "0");
-        const minutes = now.getMinutes().toString().padStart(2, "0");
-        const seconds = now.getSeconds().toString().padStart(2, "0");
+        const hours = now.getHours().toString().padStart(2, '0');
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        const seconds = now.getSeconds().toString().padStart(2, '0');
         timeElement.textContent = `${hours}:${minutes}:${seconds}`;
       }
       setInterval(updateTime, 1000);
-      const addPinBtn = document.getElementById("add-pin-btn");
-      const popup = document.getElementById("add-pin-popup");
-      const addBtn = document.getElementById("add-btn");
-      const cancelBtn = document.getElementById("cancel-btn");
-      const pinnedIcons = document.querySelector(".pinned-icons");
-      const vpnToggle = document.getElementById("vpn-toggle");
-      const vpnPanel = document.getElementById("vpn-panel");
-      const vpnCards = document.querySelectorAll(".vpn-region-card");
-      
-      const regionData = {
-        default: { flag: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2IDMiPjxyZWN0IHdpZHRoPSI2IiBoZWlnaHQ9IjMiIGZpbGw9IiNkNTIwMWYiLz48cmVjdCB3aWR0aD0iNiIgaGVpZ2h0PSIxLjUiIGZpbGw9IiNmZmYiLz48L3N2Zz4=", name: "Canada", location: "Quebec" },
-        "1": { flag: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NDEwIDM5MDAiPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjM5MDAiIGZpbGw9IiNiMjIyMzQiLz48cGF0aCBkPSJNMCwwaDc0MTB2MzAwSDBaTTAsNjAwaDE3NDEwdjMwMEgwWk0wLDEyMDBoNzQxMHYzMDBIMFpNMCwxODAwaDc0MTB2MzAwSDBaTTAsMjQwMGg3NDEwdjMwMEgwWk0wLDMwMDBoNzQxMHYzMDBIMFpNMCwzNjAwaDE3NDEwdjMwMEgweiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSIyOTY0IiBoZWlnaHQ9IjIxMDAiIGZpbGw9IiMzYzNiNmUiLz48L3N2Zz4=", name: "America", location: "Texas" },
-        "2": { flag: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NDEwIDM5MDAiPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjM5MDAiIGZpbGw9IiNiMjIyMzQiLz48cGF0aCBkPSJNMCwwaDc0MTB2MzAwSDBaTTAsNjAwaDE3NDEwdjMwMEgwWk0wLDEyMDBoNzQxMHYzMDBIMFpNMCwxODAwaDc0MTB2MzAwSDBaTTAsMjQwMGg3NDEwdjMwMEgwWk0wLDMwMDBoNzQxMHYzMDBIMFpNMCwzNjAwaDE3NDEwdjMwMEgweiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSIyOTY0IiBoZWlnaHQ9IjIxMDAiIGZpbGw9IiMzYzNiNmUiLz48L3N2Zz4=", name: "America", location: "Phoenix" },
-        "3": { flag: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NDEwIDM5MDAiPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjM5MDAiIGZpbGw9IiNiMjIyMzQiLz48cGF0aCBkPSJNMCwwaDc0MTB2MzAwSDBaTTAsNjAwaDE3NDEwdjMwMEgwWk0wLDEyMDBoNzQxMHYzMDBIMFpNMCwxODAwaDc0MTB2MzAwSDBaTTAsMjQwMGg3NDEwdjMwMEgwWk0wLDMwMDBoNzQxMHYzMDBIMFpNMCwzNjAwaDE3NDEwdjMwMEgweiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSIyOTY0IiBoZWlnaHQ9IjIxMDAiIGZpbGw9IiMzYzNiNmUiLz48L3N2Zz4=", name: "America", location: "Mclean" },
-        "4": { flag: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzQxMCIgaGVpZ2h0PSIzOTAwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSI3NDEwIiBoZWlnaHQ9IjEzMDAiIGZpbGw9IiNmZjAwMDAiLz48cmVjdCB3aWR0aD0iNzQxMCIgaGVpZ2h0PSIzMDAiIHk9IjEzMDAiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB3aWR0aD0iNzQxMCIgaGVpZ2h0PSIxMzAwIiB5PSIyNjAwIiBmaWxsPSIjZmYwMDAwIi8+PC9zdmc+", name: "Austria", location: "Vienna" }
-      };
+      const addPinBtn = document.getElementById('add-pin-btn');
+      const popup = document.getElementById('add-pin-popup');
+      const addBtn = document.getElementById('add-btn');
+      const cancelBtn = document.getElementById('cancel-btn');
+      const pinnedIcons = document.querySelector('.pinned-icons');
+      const vpnToggle = document.getElementById('vpn-toggle');
+      const vpnPanel = document.getElementById('vpn-panel');
+      const vpnCards = document.querySelectorAll('.vpn-region-card');
 
-      const regionConfig = {
-        default: { wisp: "/wisp/", config: "config.js" },
-        "1": { wisp: "/api/alt-wisp-1/", config: "/static/alt-config-1.js" },
-        "2": { wisp: "/api/alt-wisp-2/", config: "/static/alt-config-2.js" },
-        "3": { wisp: "/api/alt-wisp-3/", config: "/static/alt-config-3.js" },
-        "4": { wisp: "/api/alt-wisp-4/", config: "/static/alt-config-4.js" }
-      };
-
-      vpnToggle.addEventListener("click", function(e) {
-        e.stopPropagation();
-        vpnPanel.classList.toggle("show");
-        vpnToggle.classList.toggle("active");
-      });
-
-      document.addEventListener("click", function(e) {
-        if (!vpnPanel.contains(e.target) && !vpnToggle.contains(e.target)) {
-          vpnPanel.classList.remove("show");
-          vpnToggle.classList.remove("active");
-        }
-      });
-
-      vpnCards.forEach(card => {
-        card.addEventListener("click", function() {
-          const selectedRegion = this.getAttribute("data-region");
-          const config = regionConfig[selectedRegion];
-          const data = regionData[selectedRegion];
-          
-          vpnCards.forEach(c => c.classList.remove("selected"));
-          this.classList.add("selected");
-          
-          document.getElementById("current-flag").style.backgroundImage = `url('${data.flag}')`;
-          document.getElementById("current-region").textContent = data.name;
-          
-          localStorage.setItem("selectedVpnRegion", selectedRegion);
-          
-          const configScript = document.getElementById("config-script");
-          if (configScript) {
-            configScript.remove();
-          }
-          
-          const newConfigScript = document.createElement("script");
-          newConfigScript.id = "config-script";
-          newConfigScript.src = config.config;
-          newConfigScript.onload = function() {
-            if (typeof _CONFIG !== "undefined") {
-              _CONFIG.wispurl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + config.wisp;
-              store.wispurl = _CONFIG.wispurl;
-              connection.setTransport("/epoxy/index.mjs", [{ wisp: store.wispurl }]).catch(err => {
-                console.log("Transport update:", err);
-              });
-            }
-          };
-          document.body.appendChild(newConfigScript);
-          
-          window.dispatchEvent(new StorageEvent('storage', {
-            key: 'selectedVpnRegion',
-            newValue: selectedRegion,
-            url: window.location.href
-          }));
-          
-          vpnPanel.classList.remove("show");
-          vpnToggle.classList.remove("active");
-        });
-      });
-
-      const savedRegion = localStorage.getItem("selectedVpnRegion");
-      if (savedRegion && regionConfig[savedRegion]) {
-        const savedData = regionData[savedRegion];
-        document.getElementById("current-flag").style.backgroundImage = `url('${savedData.flag}')`;
-        document.getElementById("current-region").textContent = savedData.name;
-        
-        vpnCards.forEach(card => {
-          if (card.getAttribute("data-region") === savedRegion) {
-            card.classList.add("selected");
-          } else {
-            card.classList.remove("selected");
-          }
-        });
-        
-        const config = regionConfig[savedRegion];
-        const configScript = document.getElementById("config-script");
-        if (configScript) {
-          configScript.src = config.config;
-        }
-      }
-
+      await vpn(vpnToggle, vpnPanel, vpnCards);
       const { ScramjetController } = $scramjetLoadController();
       const scramjet = new ScramjetController({
-        prefix: "/scramjet/",
+        prefix: '/scramjet/',
         files: {
-          wasm: "/scram/scramjet.wasm.wasm",
-          all: "/scram/scramjet.all.js",
-          sync: "/scram/scramjet.sync.js",
-        },
+          wasm: '/scram/scramjet.wasm.wasm',
+          all: '/scram/scramjet.all.js',
+          sync: '/scram/scramjet.sync.js'
+        }
       });
       scramjet.init();
       function loadSavedPins() {
-        const savedPins = JSON.parse(
-          localStorage.getItem("pinnedBookmarks") || "[]"
-        );
+        const savedPins = JSON.parse(localStorage.getItem('pinnedBookmarks') || '[]');
         savedPins.forEach((pin) => {
-          createPinElement(pin.url, pin.image);
+          createPinElement(pin.url, pin.image, pin.label);
         });
       }
       function createPinElement(url, imageData) {
-        const newPin = document.createElement("a");
+        const newPin = document.createElement('a');
         const encodedUrl = scramjet.encodeUrl(url);
-        const cleanEncodedUrl = encodedUrl.replace(/^\/scramjet\//, "");
+        const cleanEncodedUrl = encodedUrl.replace(/^\/scramjet\//, '');
         newPin.href = `/scramjet/${cleanEncodedUrl}`;
-        newPin.style.display = "inline-block";
-        const img = document.createElement("img");
+        newPin.style.display = 'inline-block';
+        const img = document.createElement('img');
         img.src = imageData;
-        img.style.width = "30px";
-        img.style.height = "30px";
-        img.style.borderRadius = "50%";
-        img.style.transition = "transform 0.3s";
+        img.style.width = '30px';
+        img.style.height = '30px';
+        img.style.borderRadius = '50%';
+        img.style.transition = 'transform 0.3s';
         img.onmouseover = function () {
-          this.style.transform = "scale(1.2)";
+          this.style.transform = 'scale(1.2)';
         };
         img.onmouseout = function () {
-          this.style.transform = "scale(1)";
+          this.style.transform = 'scale(1)';
         };
         newPin.appendChild(img);
         pinnedIcons.insertBefore(newPin, addPinBtn);
       }
       function savePin(url, imageData) {
-        const savedPins = JSON.parse(
-          localStorage.getItem("pinnedBookmarks") || "[]"
-        );
+        const savedPins = JSON.parse(localStorage.getItem('pinnedBookmarks') || '[]');
         savedPins.push({ url, image: imageData });
-        localStorage.setItem("pinnedBookmarks", JSON.stringify(savedPins));
+        localStorage.setItem('pinnedBookmarks', JSON.stringify(savedPins));
       }
-      addPinBtn.addEventListener("click", function (e) {
+      addPinBtn.addEventListener('click', function (e) {
         e.preventDefault();
-        popup.style.display = "block";
+        popup.style.display = 'block';
       });
-      addBtn.addEventListener("click", function (e) {
+      addBtn.addEventListener('click', function (e) {
         e.preventDefault();
-        const urlInput = document.getElementById("pin-url").value;
-        const imageInput = document.getElementById("pin-image").files[0];
-        if (!urlInput.startsWith("https://")) {
-          alert("URL must start with https://");
+        const urlInput = document.getElementById('pin-url').value;
+        const imageInput = document.getElementById('pin-image').files[0];
+        if (!urlInput.startsWith('https://')) {
+          alert('URL must start with https://');
           return;
         }
         if (!imageInput) {
-          alert("Please select an image");
+          alert('Please select an image');
           return;
         }
         const reader = new FileReader();
@@ -859,46 +1065,29 @@
           const imageData = e.target.result;
           createPinElement(urlInput, imageData);
           savePin(urlInput, imageData);
-          popup.style.display = "none";
-          document.getElementById("pin-url").value = "";
-          document.getElementById("pin-image").value = "";
+          popup.style.display = 'none';
+          document.getElementById('pin-url').value = '';
+          document.getElementById('pin-image').value = '';
         };
         reader.readAsDataURL(imageInput);
       });
-      cancelBtn.addEventListener("click", function (e) {
+      cancelBtn.addEventListener('click', function (e) {
         e.preventDefault();
-        popup.style.display = "none";
-        document.getElementById("pin-url").value = "";
-        document.getElementById("pin-image").value = "";
+        popup.style.display = 'none';
+        document.getElementById('pin-url').value = '';
+        document.getElementById('pin-image').value = '';
       });
-      window.addEventListener("load", loadSavedPins);
-      navigator.serviceWorker.register("./sw.js");
-      const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+      window.addEventListener('load', loadSavedPins);
+      navigator.serviceWorker.register('./sw.js');
+      const connection = new BareMux.BareMuxConnection('/baremux/worker.js');
       const _storeData = {
-        url: "https://",
-        wispurl:
-          _CONFIG?.wispurl ||
-          (location.protocol === "https:" ? "wss" : "ws") +
-            "://" +
-            location.host +
-            "/wisp/",
-        bareurl:
-          _CONFIG?.bareurl ||
-          (location.protocol === "https:" ? "https" : "http") +
-            "://" +
-            location.host +
-            "/bare/",
-        proxy: "",
-        transport: "/epoxy/index.mjs",
+        url: 'https://',
+        wispurl: _CONFIG?.wispurl || (location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host + '/wisp/',
+        bareurl: _CONFIG?.bareurl || (location.protocol === 'https:' ? 'https' : 'http') + '://' + location.host + '/bare/',
+        proxy: '',
+        transport: '/epoxy/index.mjs'
       };
-      const store =
-        typeof $store === "function"
-          ? $store(_storeData, {
-              ident: "settings",
-              backing: "localstorage",
-              autosave: "auto",
-            })
-          : _storeData;
+      const store = typeof $store === 'function' ? $store(_storeData, { ident: 'settings', backing: 'localstorage', autosave: 'auto' }) : _storeData;
       self.store = store;
       async function waitForTransport() {
         let attempts = 0;
@@ -906,31 +1095,21 @@
 
         while (attempts < maxAttempts) {
           try {
-            await connection.setTransport("/epoxy/index.mjs", [
-              { wisp: store.wispurl },
-            ]);
+            await connection.setTransport('/epoxy/index.mjs', [{ wisp: store.wispurl }]);
             return;
           } catch (e) {
             try {
-              await connection.setTransport("/baremux/index.mjs", [
-                store.bareurl,
-              ]);
+              await connection.setTransport('/baremux/index.mjs', [store.bareurl]);
               return;
             } catch (e2) {
               try {
-                await connection.setTransport("/libcurl/index.mjs", [
-                  { wisp: store.wispurl },
-                ]);
+                await connection.setTransport('/libcurl/index.mjs', [{ wisp: store.wispurl }]);
                 return;
               } catch (e3) {
                 attempts++;
                 if (attempts >= maxAttempts) {
-                  console.error(
-                    "Failed to set any transport after",
-                    maxAttempts,
-                    "attempts"
-                  );
-                  throw new Error("No bare clients available");
+                  console.error('Failed to set any transport after', maxAttempts, 'attempts');
+                  throw new Error('No bare clients available');
                 }
                 await new Promise((resolve) => setTimeout(resolve, 100));
               }
@@ -940,30 +1119,29 @@
       }
 
       waitForTransport();
-      connection.setTransport("/epoxy/index.mjs", [{ wisp: store.wispurl }]);
+      connection.setTransport('/epoxy/index.mjs', [{ wisp: store.wispurl }]);
       function handleSubmit(e) {
         e.preventDefault();
-        const addressBar = document.getElementById("uv-address");
+        const addressBar = document.getElementById('uv-address');
         let url = addressBar.value.trim();
-        if (!url.startsWith("http") && !url.includes(".")) {
-          url = "https://duckduckgo.com/?q=" + encodeURIComponent(url);
-        } else if (!url.startsWith("http")) {
-          url = "https://" + url;
+        if (!url.startsWith('http') && !url.includes('.')) {
+          url = 'https://duckduckgo.com/?q=' + encodeURIComponent(url);
+        } else if (!url.startsWith('http')) {
+          url = 'https://' + url;
         }
         try {
           const encodedUrl = scramjet.encodeUrl(url);
           const baseUrl = window.location.origin;
-          const cleanEncodedUrl = encodedUrl.replace(/^\/scramjet\//, "");
+          const cleanEncodedUrl = encodedUrl.replace(/^\/scramjet\//, '');
           window.location.href = `${baseUrl}/scramjet/${cleanEncodedUrl}`;
         } catch (error) {
-          console.error("Error encoding URL:", error);
-          document.getElementById("uv-error").textContent =
-            "Invalid URL. Please try again.";
+          console.error('Error encoding URL:', error);
+          document.getElementById('uv-error').textContent = 'Invalid URL. Please try again.';
         }
       }
-      document
-        .getElementById("uv-form")
-        .addEventListener("submit", handleSubmit);
+      document.getElementById('uv-form').addEventListener('submit', handleSubmit);
+
+      const suggestions = new SearchSuggestions();
     </script>
     <script src="/storage/js/settings.js"></script>
   </body>

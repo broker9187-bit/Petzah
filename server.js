@@ -1,98 +1,134 @@
-import bareServerPkg from "@tomphttp/bare-server-node";
-const { createBareServer } = bareServerPkg;
-import express from "express";
-import { createServer } from "node:http";
-import { epoxyPath } from "@mercuryworkshop/epoxy-transport";
-import { libcurlPath } from "@mercuryworkshop/libcurl-transport";
-import { baremuxPath } from "@mercuryworkshop/bare-mux/node";
-import { scramjetPath } from "@mercuryworkshop/scramjet/path";
-import { server as wisp } from "@mercuryworkshop/wisp-js/server";
-import { uvPath } from "@titaniumnetwork-dev/ultraviolet";
-import { randomBytes } from 'crypto';
-import path, { join } from "node:path";
-import http from 'http';
-import https from 'https';
-import { hostname } from "node:os";
-import { fileURLToPath } from "node:url";
-import session from "express-session";
-import dotenv from "dotenv";
-import fileUpload from "express-fileupload";
-import { signupHandler } from "./server/api/signup.js";
-import { signinHandler } from "./server/api/signin.js";
+import { baremuxPath } from '@mercuryworkshop/bare-mux/node';
+import { epoxyPath } from '@mercuryworkshop/epoxy-transport';
+import { libcurlPath } from '@mercuryworkshop/libcurl-transport';
+import { server as wisp } from '@mercuryworkshop/wisp-js/server';
+import bareServerPkg from '@tomphttp/bare-server-node';
+import bcrypt from 'bcrypt';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import { randomBytes, randomUUID } from 'crypto';
+import dotenv from 'dotenv';
+import express from 'express';
+import fileUpload from 'express-fileupload';
+import rateLimit from 'express-rate-limit';
+import session from 'express-session';
+import fs from 'fs';
+import { createProxyMiddleware } from 'http-proxy-middleware';
+import NodeCache from 'node-cache';
+import { createServer } from 'node:http';
+import { hostname } from 'node:os';
+import path, { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { adminUserActionHandler } from './server/api/admin-user-action.js';
 import { addCommentHandler, getCommentsHandler } from './server/api/comments.js';
-import { likeHandler, getLikesHandler } from './server/api/likes.js';
-import db from "./server/db.js";
-import bcrypt from "bcrypt";
-import cors from "cors";
-import fetch from "node-fetch";
-import fs from 'fs';
-import cookieParser from "cookie-parser";
-import rateLimit from "express-rate-limit";
-import { createProxyMiddleware } from "http-proxy-middleware";
-import net from "node:net";
-import cluster from "node:cluster";
-import { randomUUID } from "crypto";
+import { getLikesHandler, likeHandler } from './server/api/likes.js';
+import { signinHandler } from './server/api/signin.js';
+import { signupHandler } from './server/api/signup.js';
+import db from './server/db.js';
+import parseConfig from './server/parseconfig.js';
+const { createBareServer } = bareServerPkg;
 
+const config = parseConfig('./config.jsonc');
+const legalRemoved = config.legalRemoved || [];
+const cache = new NodeCache({ stdTTL: 86400 });
+let SESSION_SECRET;
 dotenv.config();
 const envFile = `.env.${process.env.NODE_ENV || 'production'}`;
-if (fs.existsSync(envFile)) { dotenv.config({ path: envFile }); }
+if (fs.existsSync(envFile)) {
+  dotenv.config({ path: envFile });
+}
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const publicPath = "public";
-const bare = createBareServer("/bare/", {
-});
-const barePremium = createBareServer("/api/bare-premium/", {
-});
+const publicPath = 'public';
+const bare = createBareServer('/bare/', {});
+const barePremium = createBareServer('/api/bare-premium/', {});
 
 const app = express();
-app.use(cookieParser());
 
+// Consolidate common middleware into a helper to avoid duplication and make
+// future updates easier.
+function applyCommonMiddleware(app) {
+  // Trust proxy when in production or explicitly enabled; this is useful when
+  // deploying behind a proxy/load balancer and for secure cookies.
+  const trustProxy = process.env.TRUST_PROXY === '1' || process.env.NODE_ENV === 'production';
+  if (trustProxy) app.set('trust proxy', 1);
+
+  app.use(
+    cors({
+      origin: '*',
+      methods: ['GET', 'POST', 'DELETE'],
+      allowedHeaders: ['Content-Type']
+    })
+  );
+
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
+  app.use(fileUpload());
+}
+if (process.env.SESSION_SECRET) {
+  SESSION_SECRET = process.env.SESSION_SECRET;
+} else {
+  console.warn('SESSION_SECRET not set, generating a random one for this session');
+  SESSION_SECRET = randomBytes(32).toString('hex');
+}
+app.use(
+  session({
+    secret: SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { secure: process.env.NODE_ENV === 'production', sameSite: 'lax' }
+  })
+);
+app.use(cookieParser());
+app.use('/baremux/', express.static(baremuxPath));
+app.use('/epoxy/', express.static(epoxyPath));
+app.use('/libcurl/', express.static(libcurlPath));
 app.use(express.static(publicPath));
-app.use("/uploads", express.static(path.join(__dirname, "public", "uploads")));
-app.use("/storage/data", express.static(path.join(__dirname, "storage", "data"), {
-  setHeaders: (res, path) => {
-    if (path.endsWith(".json")) {
-      res.setHeader("Cache-Control", "public, max-age=3600");
-    } else if (/\.(png|jpg|jpeg|gif|webp|avif|svg)$/i.test(path)) {
-      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-    } else {
-      res.setHeader("Cache-Control", "public, max-age=86400");
+app.use(
+  '/storage/data',
+  express.static(path.join(__dirname, 'storage', 'data'), {
+    setHeaders: (res, path) => {
+      if (path.endsWith('.json')) {
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      } else if (/\.(png|jpg|jpeg|gif|webp|avif|svg)$/i.test(path)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+      }
     }
-  }
-}));
-app.use("/scram/", express.static(scramjetPath));
-app.get('/scramjet.all.js', (req, res) => {
-  return res.sendFile(path.join(scramjetPath, 'scramjet.all.js'));
+  })
+);
+
+// Add a final headers-setting middleware here which will be applied to all
+// responses after the above middleware runs
+app.use((req, res, next) => {
+  res.set({
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Embedder-Policy': 'require-corp'
+  });
+  next();
 });
-app.get('/scramjet.sync.js', (req, res) => {
-  return res.sendFile(path.join(scramjetPath, 'scramjet.sync.js'));
-});
-app.get('/scramjet.wasm.wasm', (req, res) => {
-  return res.sendFile(path.join(scramjetPath, 'scramjet.wasm.wasm'));
-});
-app.get('/scramjet.all.js.map', (req, res) => {
-  return res.sendFile(path.join(scramjetPath, 'scramjet.all.js.map'));
-});
-app.use("/baremux/", express.static(baremuxPath));
-app.use("/epoxy/", express.static(epoxyPath));
+
+// Apply the consolidated middleware once now
+applyCommonMiddleware(app);
 
 const verifyMiddleware = (req, res, next) => {
-  const verified = req.cookies?.verified === "ok" || req.headers["x-bot-token"] === process.env.BOT_TOKEN;
-  const ua = req.headers["user-agent"] || "";
-  const isBrowser = /Mozilla|Chrome|Safari|Firefox|Edge/i.test(ua);
-  const acceptsHtml = req.headers.accept?.includes("text/html");
+  const verified = req.cookies?.verified === 'ok' || req.headers['x-bot-token'] === process.env.BOT_TOKEN;
+  const acceptsHtml = (req.headers.accept || '').includes('text/html');
 
-  if (!isBrowser) return res.status(403).send("Forbidden");
-  if (verified && isBrowser) return next();
+  // Non-HTML clients (CLI, fetchers, bots without HTML Accept) proceed.
   if (!acceptsHtml) return next();
 
-  res.cookie("verified", "ok", { maxAge: 86400000, httpOnly: true, sameSite: "Lax" });
+  // HTML-capable clients: if already verified, proceed.
+  if (verified) return next();
+
+  // Not verified + accepts HTML → serve one-time verification page.
+  req.session.verified = true;
   res.status(200).send(`
     <!DOCTYPE html>
     <html><body>
       <script>
-        document.cookie = "verified=ok; Max-Age=86400; SameSite=Lax";
+        document.cookie = "verified=ok; Max-Age=86400; Path=/; SameSite=Lax";
         setTimeout(() => window.location.replace(window.location.pathname), 100);
       </script>
       <noscript>Enable JavaScript to continue.</noscript>
@@ -107,91 +143,65 @@ const apiLimiter = rateLimit({
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
-  message: "Too many requests from this IP, slow down"
-});
-
-app.use("/bare/", apiLimiter);
-app.use("/api/", apiLimiter);
-
-app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST', 'DELETE'],
-  allowedHeaders: ['Content-Type']
-}));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(fileUpload());
-app.use(session({ secret: process.env.SESSION_SECRET, resave: false, saveUninitialized: false, cookie: { secure: false } }));
-
-app.use(
-  "/api/gn-math/covers",
-  createProxyMiddleware({
-    target: "https://cdn.jsdelivr.net/gh/gn-math/covers@main",
-    changeOrigin: true,
-    pathRewrite: { "^/api/gn-math/covers": "" },
-  })
-);
-
-app.use(
-  "/api/gn-math/html",
-  createProxyMiddleware({
-    target: "https://cdn.jsdelivr.net/gh/gn-math/html@main",
-    changeOrigin: true,
-    pathRewrite: { "^/api/gn-math/html": "" },
-  })
-);
-
-function toIPv4(ip) {
-  if (!ip) return '127.0.0.1';
-  if (ip.includes(',')) ip = ip.split(',')[0].trim();
-  if (ip.startsWith('::ffff:')) ip = ip.replace('::ffff:', '');
-  return ip.match(/^(\d{1,3}\.){3}\d{1,3}$/) ? ip : '127.0.0.1';
-}
-
-app.get("/ip", (req, res) => {
-  res.sendFile(path.join(__dirname, "public/pages/other/roblox/ip.html"));
-});
-
-app.get("/results/:query", async (req, res) => {
-  try {
-    const query = req.params.query.toLowerCase();
-    const response = await fetch(`http://api.duckduckgo.com/ac?q=${encodeURIComponent(query)}&format=json`);
-    if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-    const data = await response.json();
-    const suggestions = data.map(item => ({ phrase: item.phrase })).slice(0, 8);
-    return res.status(200).json(suggestions);
-  } catch (error) {
-    console.error("Error generating suggestions:", error.message);
-    return res.status(500).json({ error: "Failed to fetch suggestions" });
+  message: '429: Too many requests, please try again later.',
+  handler: (req, res, next, options) => {
+    res.status(options.statusCode).json({
+      status: 429,
+      error: 'Too many requests, please try again later.',
+      message: options.message,
+      retryAfter: Math.ceil(options.windowMs / 1000) + ' seconds'
+    });
   }
 });
+app.use('/bare/', apiLimiter);
+app.use('/api/', apiLimiter);
 
-function isOwner(user) {
-  return user && user.is_admin === 1 && user.email === process.env.ADMIN_EMAIL;
-}
+// Proxies and helper routes (kept at top-level to ensure they're only
+// registered once and not on every request)
+app.use(
+  '/api/gn-math/covers',
+  createProxyMiddleware({
+    target: 'https://cdn.jsdelivr.net/gh/gn-math/covers@main',
+    changeOrigin: true,
+    pathRewrite: { '^/api/gn-math/covers': '' }
+  })
+);
+
+app.use(
+  '/api/gn-math/html',
+  createProxyMiddleware({
+    target: 'https://cdn.jsdelivr.net/gh/gn-math/html@main',
+    changeOrigin: true,
+    pathRewrite: { '^/api/gn-math/html': '' }
+  })
+);
+
+app.get('/ip', (req, res) => {
+  res.send('173');
+});
 
 // Add stricter rate limits for signup and profile-pic upload
 const signupLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
   max: 3, // 3 signups per IP per hour
-  message: "Too many accounts created from this IP, try again later."
+  message: 'Too many accounts created from this IP, try again later.'
 });
-app.post("/api/signup", signupLimiter, signupHandler);
+app.post('/api/signup', signupLimiter, signupHandler);
 
 const pfpLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
   max: 5, // 5 uploads per user per hour
-  keyGenerator: req => req.session.user?.id || req.ip,
-  message: "Too many profile picture uploads, try again later."
+  keyGenerator: (req) => req.session.user?.id || req.ip,
+  message: 'Too many profile picture uploads, try again later.'
 });
-app.post("/api/upload-profile-pic", pfpLimiter, (req, res) => {
+app.post('/api/upload-profile-pic', pfpLimiter, (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     const file = req.files?.file;
     if (!file) {
-      return res.status(400).json({ error: "No file uploaded" });
+      return res.status(400).json({ error: 'No file uploaded' });
     }
     const userId = req.session.user.id;
     const uploadsDir = path.join(__dirname, 'public', 'uploads', 'profile-pics', userId);
@@ -208,17 +218,17 @@ app.post("/api/upload-profile-pic", pfpLimiter, (req, res) => {
     return res.status(200).json({ url: avatarUrl });
   } catch (error) {
     console.error('Upload error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-app.post("/api/signin", signinHandler);
+app.post('/api/signin', signinHandler);
 app.post('/api/admin/user-action', adminUserActionHandler);
 app.post('/api/comment', addCommentHandler);
 app.get('/api/comments', getCommentsHandler);
 app.post('/api/like', likeHandler);
 app.get('/api/likes', getLikesHandler);
-app.get("/api/verify-email", (req, res) => {
+app.get('/api/verify-email', (req, res) => {
   const { token } = req.query;
   if (!token) {
     return res.status(400).send('<html><body><h1>Invalid verification link</h1></body></html>');
@@ -230,24 +240,28 @@ app.get("/api/verify-email", (req, res) => {
     }
     const now = Date.now();
     db.prepare('UPDATE users SET email_verified = 1, verification_token = NULL, updated_at = ? WHERE id = ?').run(now, user.id);
-    return res.status(200).send('<html><body style="background:#0a1d37;color:#fff;font-family:Arial;text-align:center;padding:50px;"><h1>Email verified successfully!</h1><p>You can now log in to your account.</p><a href="/pages/settings/p.html" style="color:#3b82f6;">Go to Login</a></body></html>');
+    return res
+      .status(200)
+      .send(
+        '<html><body style="background:#0a1d37;color:#fff;font-family:Arial;text-align:center;padding:50px;"><h1>Email verified successfully!</h1><p>You can now log in to your account.</p><a href="/pages/settings/p.html" style="color:#3b82f6;">Go to Login</a></body></html>'
+      );
   } catch (error) {
     console.error('Verification error:', error);
     return res.status(500).send('<html><body><h1>Verification failed</h1></body></html>');
   }
 });
-app.post("/api/signout", (req, res) => {
+app.post('/api/signout', (req, res) => {
   req.session.destroy();
-  return res.status(200).json({ message: "Signout successful" });
+  return res.status(200).json({ message: 'Signout successful' });
 });
-app.get("/api/profile", (req, res) => {
+app.get('/api/profile', (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     const user = db.prepare('SELECT id, email, username, bio, avatar_url, is_admin, created_at FROM users WHERE id = ?').get(req.session.user.id);
     if (!user) {
-      return res.status(404).json({ error: "User not found" });
+      return res.status(404).json({ error: 'User not found' });
     }
     let role = 'User';
     if (user.is_admin === 1 && user.email === process.env.ADMIN_EMAIL) {
@@ -257,136 +271,154 @@ app.get("/api/profile", (req, res) => {
     } else if (user.is_admin === 2) {
       role = 'Staff';
     }
-    return res.status(200).json({ user: {
-      id: user.id,
-      email: user.email,
-      user_metadata: {
-        name: user.username,
-        bio: user.bio,
-        avatar_url: user.avatar_url
-      },
-      app_metadata: {
-        provider: 'email',
-        is_admin: user.is_admin,
-        role
+    return res.status(200).json({
+      user: {
+        id: user.id,
+        email: user.email,
+        user_metadata: {
+          name: user.username,
+          bio: user.bio,
+          avatar_url: user.avatar_url
+        },
+        app_metadata: {
+          provider: 'email',
+          is_admin: user.is_admin,
+          role
+        }
       }
-    }});
-  } catch (error) {
-    return res.status(500).json({ error: "Internal server error" });
+    });
+  } catch {
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.post("/api/update-profile", (req, res) => {
+app.post('/api/update-profile', (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
-    const { username, bio, age, school, favgame, mood } = req.body;
-    const now = Date.now();
-    db.prepare('UPDATE users SET username = ?, bio = ?, age = ?, school = ? WHERE id = ?')
-      .run(username || null, bio || null, age || null, school || null, req.session.user.id);
+    const { username, bio, age, school } = req.body;
+    db.prepare('UPDATE users SET username = ?, bio = ?, age = ?, school = ? WHERE id = ?').run(
+      username || null,
+      bio || null,
+      age || null,
+      school || null,
+      req.session.user.id
+    );
     req.session.user.username = username;
     req.session.user.bio = bio;
-    return res.status(200).json({ message: "Profile updated" });
-  } catch (error) {
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(200).json({ message: 'Profile updated' });
+  } catch {
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.post("/api/save-localstorage", (req, res) => {
+app.post('/api/save-localstorage', (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     const { data } = req.body;
-    
+
     if (!data || typeof data !== 'string') {
-      return res.status(400).json({ error: "Invalid data format" });
+      return res.status(400).json({ error: 'Invalid data format' });
     }
-    
+
     if (data.length > 10 * 1024 * 1024) {
-      return res.status(400).json({ error: "Data too large. Maximum size is 10MB" });
+      return res.status(400).json({ error: 'Data too large. Maximum size is 10MB' });
     }
-    
+
     let parsedData;
     try {
       parsedData = JSON.parse(data);
     } catch (e) {
-      return res.status(400).json({ error: "Invalid JSON format" });
+      return res.status(400).json({ error: 'Invalid JSON format' });
     }
-    
+
     const sanitizedData = JSON.stringify(parsedData);
-    
+
     const now = Date.now();
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO user_settings (user_id, localstorage_data, updated_at)
       VALUES (?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET localstorage_data = ?, updated_at = ?
-    `).run(req.session.user.id, sanitizedData, now, sanitizedData, now);
-    return res.status(200).json({ message: "LocalStorage saved" });
+    `
+    ).run(req.session.user.id, sanitizedData, now, sanitizedData, now);
+    return res.status(200).json({ message: 'LocalStorage saved' });
   } catch (error) {
     console.error('Save error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.get("/api/load-localstorage", (req, res) => {
+app.get('/api/load-localstorage', (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     const result = db.prepare('SELECT localstorage_data FROM user_settings WHERE user_id = ?').get(req.session.user.id);
     return res.status(200).json({ data: result?.localstorage_data || '{}' });
   } catch (error) {
     console.error('Load error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.delete("/api/delete-account", (req, res) => {
+app.delete('/api/delete-account', (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     db.prepare('DELETE FROM users WHERE id = ?').run(req.session.user.id);
     req.session.destroy();
-    return res.status(200).json({ message: "Account deleted" });
+    return res.status(200).json({ message: 'Account deleted' });
   } catch (error) {
     console.error('Delete error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.get("/api/changelog", (req, res) => {
+app.get('/api/changelog', (req, res) => {
   try {
-    const changelogs = db.prepare(`
+    const changelogs = db
+      .prepare(
+        `
       SELECT c.*, u.username as author_name
       FROM changelog c
       LEFT JOIN users u ON c.author_id = u.id
       ORDER BY c.created_at DESC
       LIMIT 50
-    `).all();
+    `
+      )
+      .all();
     return res.status(200).json({ changelogs });
   } catch (error) {
     console.error('Changelog error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.get("/api/feedback", (req, res) => {
+app.get('/api/feedback', (req, res) => {
   try {
-    const isAdmin = req.session.user ? (() => {
-      try {
-        const user = db.prepare('SELECT is_admin, email FROM users WHERE id = ?').get(req.session.user.id);
-        return user && (user.is_admin === 1 && user.email === process.env.ADMIN_EMAIL || user.is_admin === 2 || user.is_admin === 3);
-      } catch {
-        return false;
-      }
-    })() : false;
-    
-    const feedback = db.prepare(`
+    const isAdmin = req.session.user
+      ? (() => {
+          try {
+            const user = db.prepare('SELECT is_admin, email FROM users WHERE id = ?').get(req.session.user.id);
+            return user && ((user.is_admin === 1 && user.email === process.env.ADMIN_EMAIL) || user.is_admin === 2 || user.is_admin === 3);
+          } catch {
+            return false;
+          }
+        })()
+      : false;
+
+    const feedback = db
+      .prepare(
+        `
       SELECT f.*, u.username${isAdmin ? ', u.email' : ''}
       FROM feedback f
       LEFT JOIN users u ON f.user_id = u.id
       ORDER BY f.created_at DESC
       LIMIT 100
-    `).all();
-    
-    const sanitizedFeedback = feedback.map(f => {
+    `
+      )
+      .all();
+
+    const sanitizedFeedback = feedback.map((f) => {
       const safe = {
         id: f.id,
         content: f.content,
@@ -398,113 +430,127 @@ app.get("/api/feedback", (req, res) => {
       }
       return safe;
     });
-    
+
     return res.status(200).json({ feedback: sanitizedFeedback });
   } catch (error) {
     console.error('Feedback list error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.post("/api/changelog", (req, res) => {
+app.post('/api/changelog', (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     const user = db.prepare('SELECT is_admin FROM users WHERE id = ?').get(req.session.user.id);
     if (!user || !user.is_admin) {
-      return res.status(403).json({ error: "Admin access required" });
+      return res.status(403).json({ error: 'Admin access required' });
     }
     const { title, content } = req.body;
     if (!title || !content) {
-      return res.status(400).json({ error: "Title and content are required" });
+      return res.status(400).json({ error: 'Title and content are required' });
     }
     const id = randomUUID();
     const now = Date.now();
-    db.prepare('INSERT INTO changelog (id, title, content, author_id, created_at) VALUES (?, ?, ?, ?, ?)').run(id, title, content, req.session.user.id, now);
-    return res.status(201).json({ message: "Changelog created", id });
+    db.prepare('INSERT INTO changelog (id, title, content, author_id, created_at) VALUES (?, ?, ?, ?, ?)').run(
+      id,
+      title,
+      content,
+      req.session.user.id,
+      now
+    );
+    return res.status(201).json({ message: 'Changelog created', id });
   } catch (error) {
     console.error('Changelog create error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.post("/api/feedback", (req, res) => {
+app.post('/api/feedback', (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     const { content } = req.body;
     if (!content || content.trim().length === 0) {
-      return res.status(400).json({ error: "Feedback content is required" });
+      return res.status(400).json({ error: 'Feedback content is required' });
     }
     const id = randomUUID();
     const now = Date.now();
     db.prepare('INSERT INTO feedback (id, user_id, content, created_at) VALUES (?, ?, ?, ?)').run(id, req.session.user.id, content.trim(), now);
-    return res.status(201).json({ message: "Feedback submitted", id });
+    return res.status(201).json({ message: 'Feedback submitted', id });
   } catch (error) {
     console.error('Feedback error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.get("/api/admin/feedback", (req, res) => {
+app.get('/api/admin/feedback', (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     const user = db.prepare('SELECT is_admin FROM users WHERE id = ?').get(req.session.user.id);
     if (!user || !user.is_admin) {
-      return res.status(403).json({ error: "Admin access required" });
+      return res.status(403).json({ error: 'Admin access required' });
     }
-    const feedback = db.prepare(`
+    const feedback = db
+      .prepare(
+        `
       SELECT f.*, u.email, u.username
       FROM feedback f
       LEFT JOIN users u ON f.user_id = u.id
       ORDER BY f.created_at DESC
       LIMIT 100
-    `).all();
+    `
+      )
+      .all();
     return res.status(200).json({ feedback });
   } catch (error) {
     console.error('Admin feedback error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.get("/api/admin/stats", (req, res) => {
+app.get('/api/admin/stats', (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     const user = db.prepare('SELECT is_admin FROM users WHERE id = ?').get(req.session.user.id);
     if (!user || !user.is_admin) {
-      return res.status(403).json({ error: "Admin access required" });
+      return res.status(403).json({ error: 'Admin access required' });
     }
     const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get().count;
     const feedbackCount = db.prepare('SELECT COUNT(*) as count FROM feedback').get().count;
     const changelogCount = db.prepare('SELECT COUNT(*) as count FROM changelog').get().count;
-    return res.status(200).json({ 
-      userCount, 
-      feedbackCount, 
-      changelogCount 
+    return res.status(200).json({
+      userCount,
+      feedbackCount,
+      changelogCount
     });
   } catch (error) {
     console.error('Admin stats error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.get("/api/admin/users", (req, res) => {
+app.get('/api/admin/users', (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     const user = db.prepare('SELECT is_admin, email FROM users WHERE id = ?').get(req.session.user.id);
-    if (!user || !(user.is_admin === 1 && user.email === process.env.ADMIN_EMAIL || user.is_admin === 2 || user.is_admin === 3)) {
-      return res.status(403).json({ error: "Admin access required" });
+    if (!user || !((user.is_admin === 1 && user.email === process.env.ADMIN_EMAIL) || user.is_admin === 2 || user.is_admin === 3)) {
+      return res.status(403).json({ error: 'Admin access required' });
     }
-    const users = db.prepare(`
+    const users = db
+      .prepare(
+        `
       SELECT id, email, username, created_at, is_admin, avatar_url, bio, school, age, ip
       FROM users
       ORDER BY created_at DESC
       LIMIT 10000
-    `).all();
-    const usersWithExtras = users.map(u => {
+    `
+      )
+      .all();
+    const usersWithExtras = users.map((u) => {
       let ip = 'N/A';
       if (user.is_admin === 1 && user.email === process.env.ADMIN_EMAIL) {
         ip = u.ip || 'N/A';
@@ -513,47 +559,43 @@ app.get("/api/admin/users", (req, res) => {
         ...u,
         ip,
         signup_link: null,
-        role: (u.is_admin === 1 && u.email === process.env.ADMIN_EMAIL) ? 'Owner' : (u.is_admin === 3 ? 'Admin' : (u.is_admin === 2 ? 'Staff' : 'User'))
+        role: u.is_admin === 1 && u.email === process.env.ADMIN_EMAIL ? 'Owner' : u.is_admin === 3 ? 'Admin' : u.is_admin === 2 ? 'Staff' : 'User'
       };
     });
     return res.status(200).json({ users: usersWithExtras });
   } catch (error) {
     console.error('Admin users error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
-app.post("/api/change-password", async (req, res) => {
+app.post('/api/change-password', async (req, res) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
     const { currentPassword, newPassword } = req.body;
     if (!currentPassword || !newPassword) {
-      return res.status(400).json({ error: "Current and new password are required" });
+      return res.status(400).json({ error: 'Current and new password are required' });
     }
     if (newPassword.length < 8) {
-      return res.status(400).json({ error: "New password must be at least 8 characters" });
+      return res.status(400).json({ error: 'New password must be at least 8 characters' });
     }
     const user = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.session.user.id);
     if (!user) {
-      return res.status(404).json({ error: "User not found" });
+      return res.status(404).json({ error: 'User not found' });
     }
     const passwordMatch = await bcrypt.compare(currentPassword, user.password_hash);
     if (!passwordMatch) {
-      return res.status(401).json({ error: "Current password is incorrect" });
+      return res.status(401).json({ error: 'Current password is incorrect' });
     }
     const newPasswordHash = await bcrypt.hash(newPassword, 10);
     const now = Date.now();
     db.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?').run(newPasswordHash, now, req.session.user.id);
-    return res.status(200).json({ message: "Password changed successfully" });
+    return res.status(200).json({ message: 'Password changed successfully' });
   } catch (error) {
     console.error('Change password error:', error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: 'Internal server error' });
   }
-});
-
-app.use((req, res) => {
-  return res.status(404).sendFile(join(__dirname, publicPath, "404.html"));
 });
 
 function parseCookies(header) {
@@ -567,25 +609,21 @@ function parseCookies(header) {
 
 const isVerified = (req) => {
   const cookies = parseCookies(req.headers.cookie);
-  return cookies.verified === "ok" || req.headers["x-bot-token"] === process.env.BOT_TOKEN;
+  return cookies.verified === 'ok' || req.headers['x-bot-token'] === process.env.BOT_TOKEN;
 };
 
 const isBrowser = (req) => {
-  const ua = req.headers["user-agent"] || "";
+  const ua = req.headers['user-agent'] || '';
   return /Mozilla|Chrome|Safari|Firefox|Edge/i.test(ua);
 };
 
 const handleHttpVerification = (req, res, next) => {
-  const acceptsHtml = req.headers.accept?.includes("text/html");
+  const acceptsHtml = req.headers.accept?.includes('text/html');
   if (!acceptsHtml) return next();
-  if (isVerified(req) && isBrowser(req)) return next();
-  if (!isBrowser(req)) {
-    res.writeHead(403, { "Content-Type": "text/plain" });
-    return res.end("Forbidden");
-  }
+  if (isVerified(req)) return next();
   res.writeHead(200, {
-    "Content-Type": "text/html",
-    "Set-Cookie": "verified=ok; Max-Age=86400; Path=/; HttpOnly; SameSite=Lax"
+    'Content-Type': 'text/html',
+    'Set-Cookie': 'verified=ok; Max-Age=86400; Path=/; HttpOnly; SameSite=Lax'
   });
   res.end(`
     <!DOCTYPE html>
@@ -603,23 +641,28 @@ const handleHttpVerification = (req, res, next) => {
 
 const handleUpgradeVerification = (req, socket, next) => {
   const verified = isVerified(req);
-  const isWsBrowser = isBrowser(req);
   if (process.env.NODE_ENV === 'development') {
-    console.log(`WebSocket Upgrade Attempt: URL=${req.url}, Verified=${verified}, IsBrowser=${isWsBrowser}`);
+    console.log(`WebSocket Upgrade Attempt: URL=${req.url}, Verified=${verified}`);
   }
-  
-  if (req.url.startsWith("/wisp/") || 
-      req.url.startsWith("/api/wisp-premium/") || 
-      req.url.startsWith("/api/alt-wisp-1/") || 
-      req.url.startsWith("/api/alt-wisp-2/") || 
-      req.url.startsWith("/api/alt-wisp-3/")) {
+
+  if (
+    req.url.startsWith('/wisp/') ||
+    req.url.startsWith('/api/wisp-premium/') ||
+    req.url.startsWith('/api/alt-wisp-1/') ||
+    req.url.startsWith('/api/alt-wisp-2/') ||
+    req.url.startsWith('/api/alt-wisp-3/')
+  ) {
     return next();
   }
-  
-  if (verified && isWsBrowser) {
-    return next();
+
+  // For other upgrades, prefer allowing and rely on rate limits and upstream auth.
+  // If you want a mild gate, you can require verification ONLY on specific paths.
+  // Example: gate upgrades under /secure/, otherwise allow.
+  if (req.url.startsWith('/secure/') && !verified) {
+    console.log(`WebSocket Rejected: URL=${req.url}, Reason=Not verified`);
+    return socket.destroy();
   }
-  
+
   if (process.env.NODE_ENV === 'development') {
     console.log(`WebSocket Rejected: URL=${req.url}, Reason=${verified ? 'Not a browser' : 'Not verified'}`);
   }
@@ -633,12 +676,12 @@ const server = createServer((req, res) => {
     } catch (error) {
       console.error('Bare server error:', error.message);
       if (!res.headersSent) {
-        res.writeHead(500, { "Content-Type": "text/plain" });
-        res.end("Internal server error");
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        res.end('Internal server error');
       }
     }
   };
-  
+
   if (bare.shouldRoute(req)) {
     handleHttpVerification(req, res, () => {
       handleBareRequest(bare);
@@ -648,11 +691,11 @@ const server = createServer((req, res) => {
       handleBareRequest(barePremium);
     });
   } else {
-    app.handle(req, res);
+    app(req, res);
   }
 });
 
-server.on("upgrade", (req, socket, head) => {
+server.on('upgrade', (req, socket, head) => {
   const handleBareUpgrade = (bareServer) => {
     try {
       bareServer.routeUpgrade(req, socket, head);
@@ -661,21 +704,23 @@ server.on("upgrade", (req, socket, head) => {
       socket.destroy();
     }
   };
-  
+
   if (bare.shouldRoute(req)) {
     handleUpgradeVerification(req, socket, () => handleBareUpgrade(bare));
   } else if (barePremium.shouldRoute(req)) {
     handleUpgradeVerification(req, socket, () => handleBareUpgrade(barePremium));
-  } else if (req.url?.startsWith("/wisp/") || 
-             req.url?.startsWith("/api/wisp-premium/") || 
-             req.url?.startsWith("/api/alt-wisp-1/") || 
-             req.url?.startsWith("/api/alt-wisp-2/") || 
-             req.url?.startsWith("/api/alt-wisp-3/")) {
+  } else if (
+    req.url?.startsWith('/wisp/') ||
+    req.url?.startsWith('/api/wisp-premium/') ||
+    req.url?.startsWith('/api/alt-wisp-1/') ||
+    req.url?.startsWith('/api/alt-wisp-2/') ||
+    req.url?.startsWith('/api/alt-wisp-3/')
+  ) {
     // Skip verification for WISP endpoints
-    if (req.url.startsWith("/api/wisp-premium/")) req.url = req.url.replace("/api/wisp-premium/", "/wisp/");
-    if (req.url.startsWith("/api/alt-wisp-1/")) req.url = req.url.replace("/api/alt-wisp-1/", "/wisp/");
-    if (req.url.startsWith("/api/alt-wisp-2/")) req.url = req.url.replace("/api/alt-wisp-2/", "/wisp/");
-    if (req.url.startsWith("/api/alt-wisp-3/")) req.url = req.url.replace("/api/alt-wisp-3/", "/wisp/");
+    if (req.url.startsWith('/api/wisp-premium/')) req.url = req.url.replace('/api/wisp-premium/', '/wisp/');
+    if (req.url.startsWith('/api/alt-wisp-1/')) req.url = req.url.replace('/api/alt-wisp-1/', '/wisp/');
+    if (req.url.startsWith('/api/alt-wisp-2/')) req.url = req.url.replace('/api/alt-wisp-2/', '/wisp/');
+    if (req.url.startsWith('/api/alt-wisp-3/')) req.url = req.url.replace('/api/alt-wisp-3/', '/wisp/');
     try {
       wisp.routeRequest(req, socket, head);
     } catch (error) {
@@ -683,29 +728,66 @@ server.on("upgrade", (req, socket, head) => {
       socket.destroy();
     }
   } else {
-    socket.destroy();
+    socket.end();
   }
 });
 
-const port = parseInt(process.env.PORT || "3000");
+// Load cache at startup
+const urls = JSON.parse(fs.readFileSync('.sitemap-base.json', 'utf8'));
+cache.set('urls', urls);
 
-server.keepAliveTimeout = 5000;  
-server.headersTimeout = 6000;    
+import { generateJson, generateTxt, generateXml } from './server/helpers/sitemap.js';
 
-server.listen({ port }, () => {
-  const address = server.address();
-  console.log(`Listening on:`);
-  console.log(`\thttp://localhost:${address.port}`);
-  console.log(`\thttp://${hostname()}:${address.port}`);
-  console.log(`\thttp://${address.family === "IPv6" ? `[${address.address}]` : address.address}:${address.port}`);
+// --- Routes ---
+// public folder static assets already served by middleware in applyCommonMiddleware()
+
+app.get('/sitemap.xml', (req, res) => {
+  res.type('application/xml');
+  const domain = req.protocol + '://' + req.get('host');
+  res.send(generateXml(domain, cache.get('urls')));
 });
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+app.get('/sitemap.json', (req, res) => {
+  const domain = req.protocol + '://' + req.get('host');
+  res.json(generateJson(domain, cache.get('urls')));
+});
 
-function shutdown() {
-  console.log("SIGTERM signal received: closing HTTP server");
-  server.close();
-  bare.close();
-  process.exit(0);
+app.get('/sitemap.txt', (req, res) => {
+  res.type('text/plain');
+  const domain = req.protocol + '://' + req.get('host');
+  res.send(generateTxt(domain, cache.get('urls')));
+});
+const port = parseInt(config.PORT || process.env.PORT || '3000');
+server.keepAliveTimeout = 5000;
+server.headersTimeout = 6000;
+app.use((req, res) => {
+  return res.status(404).sendFile(join(__dirname, publicPath, '404.html'));
+});
+function startServer() {
+  return server.listen({ port }, () => {
+    const address = server.address();
+    console.log(`Listening on:`);
+    console.log(`\thttp://localhost:${address.port}`);
+    console.log(`\thttp://${hostname()}:${address.port}`);
+    console.log(`\thttp://${address.family === 'IPv6' ? `[${address.address}]` : address.address}:${address.port}`);
+  });
 }
+export function stopServer() {
+  server.close(() => {
+    console.log('HTTP server closed');
+    process.exit(0);
+  });
+}
+if (process.env.NODE_ENV !== 'test') {
+  startServer();
+}
+
+process.on('SIGINT', () => shutdown('INT'));
+process.on('SIGTERM', () => shutdown('TERM'));
+
+function shutdown(signal) {
+  console.log(`SIG${signal} received: shutting down...`);
+  stopServer();
+}
+
+export { app, server, startServer };
